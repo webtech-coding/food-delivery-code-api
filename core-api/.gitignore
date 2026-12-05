@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Environment files (secrets) — commit a .env.example instead
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+*.log
+
+# Build / test output
+dist/
+build/
+coverage/
+
+# Expo / React Native (for the apps we add later)
+.expo/
+ios/Pods/
+
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/settings.json
+.idea/
