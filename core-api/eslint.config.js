@@ -25,10 +25,15 @@ module.exports = defineConfig([
       'prefer-const': 'error',
       'no-return-await': 'off',
       'require-await': 'warn',
+      'no-console': [
+        'error',
+        {
+          allow: ['warn', 'error'],
+        },
+      ],
 
       // Keep the code readable
       curly: ['error', 'multi-line'],
-      'no-console': 'off', // a server logs to the console; revisit when we add a logger
     },
   },
 ]);
