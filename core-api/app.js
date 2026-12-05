@@ -3,6 +3,11 @@ const cors = require('cors');
 const path = require('path');
 const logger = require('./src/utils/logger');
 const dotenv = require('dotenv');
+
+const authRoutes = require('./src/routes/auth.routes');
+const { notFound, errorHandler } = require('./src/middlewares/errorHandler');
+
+
 const app = express();
 
 process.env.NODE_ENV = process.env.NODE_ENV && process.env.NODE_ENV ==='prod' ? 'prod' : 'dev';
@@ -15,5 +20,11 @@ app.use(cors({
     credentials: true,
 }));
 app.use(express.json());
+
+//Register routes
+app.use('/api/v1/auth', authRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
 
 module.exports = app;

@@ -28,20 +28,13 @@ const riderProfileSchema = new mongoose.Schema(
                 return this.vehicleType !== VEHICLE_TYPES.BICYCLE;
             },
         },
-
-        // ── Approval ──────────────────────────────────────────
         status: {
             type: String,
             enum: Object.values(RIDER_STATUS),
             default: RIDER_STATUS.APPROVED,
         },
-        statusReason: { type: String, trim: true, maxlength: 200 }, // why rejected/suspended
-        reviewedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }, // the admin
-        reviewedAt: { type: Date },
-
-        // ── Live state (used from Phase 5/6) ──────────────────
         isOnline: { type: Boolean, default: false },
-        currentLocation: { type: pointSchema }, // no default: the 2dsphere index skips docs without it
+        currentLocation: { type: pointSchema },
         lastLocationAt: { type: Date },
     },
     {
