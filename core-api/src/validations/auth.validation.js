@@ -1,9 +1,6 @@
 const { z } = require('zod');
 const { VEHICLE_TYPES } = require('../constants/rider');
 
-// Fields shared by every registration.
-// Note: there is no "role" field — the endpoint decides the role, and
-// z.object() drops any field it doesn't know about.
 const baseRegisterFields = {
     name: z
         .string({ error: 'name is required' })
@@ -37,4 +34,10 @@ const registerRiderSchema = z
         vehicleNumber: z.string().trim().max(20, 'vehicleNumber must be at most 20 characters').optional(),
     })
 
-module.exports = { registerCustomerSchema, registerRiderSchema };
+
+const signInSchema=z.object({
+    email:z.string({error:'email is erquire'}).trim().toLowerCase(),
+    password:z.string({error:'password is required'}).min(8, 'Password should be at least 8 characters')
+})
+
+module.exports = { registerCustomerSchema, registerRiderSchema, signInSchema };

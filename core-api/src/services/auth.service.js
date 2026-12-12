@@ -1,7 +1,9 @@
 const User = require('../database/models/User.model');
 const RiderProfile = require('../database/models/RiderProfile.model');
+const TokenService = require('./token.service');
 const { ROLES } = require('../constants/roles');
 const logger = require('../utils/logger');
+const ApiError  = require('./../utils/ApiError');
 
 // Business logic only — no req/res here, so the same functions can be
 // reused later (e.g. from a seed script or an admin tool).
@@ -20,9 +22,6 @@ const registerRider = async ({ name, email, phone, password, vehicleType, vehicl
         const riderProfile = await RiderProfile.create({ user: user._id, vehicleType, vehicleNumber });
         return { user, riderProfile };
     } catch (err) {
-        // Two writes that must succeed together. Our local MongoDB is standalone
-        // (no transactions), so if the profile fails we undo the user by hand.
-        // TODO: switch to a transaction once MongoDB runs as a replica set.
         await User.deleteOne({ _id: user._id }).catch((cleanupErr) => {
             logger.error({ err: cleanupErr, userId: user._id }, 'Failed to roll back rider user');
         });
@@ -30,4 +29,16 @@ const registerRider = async ({ name, email, phone, password, vehicleType, vehicl
     }
 };
 
-module.exports = { registerCustomer, registerRider };
+const signInUser = async (user, meta={})=>{
+    if(!user.isActive) {
+        throw new ApiError(403, 'Your account has been disabled');
+    }
+    
+    const accessToken = TokenService.generateAccessToken(user);
+    const refreshToken = await TokenService.generateRefreshToken(user, meta)
+
+
+    return {accessToken, refreshToken, refreshTokenTTL: refreshToken.expiresAt }
+}
+
+module.exports = { registerCustomer, registerRider, signInUser };

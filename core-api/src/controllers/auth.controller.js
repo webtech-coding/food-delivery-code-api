@@ -1,10 +1,5 @@
 const authService = require('../services/auth.service');
 
-// Controllers translate HTTP <-> service calls. By the time we get here,
-// req.body has already been validated and cleaned by the validate middleware.
-//
-// No try/catch needed: Express 5 forwards errors from async handlers
-// to the error handler automatically.
 
 const registerCustomer = async (req, res) => {
     const { user } = await authService.registerCustomer(req.body);
@@ -16,4 +11,30 @@ const registerRider = async (req, res) => {
     res.status(201).json({ success: true, data: { user, riderProfile } });
 };
 
-module.exports = { registerCustomer, registerRider };
+const signInUser = async (req, res)=>{
+    const user = req.user
+    const userAgent = req.get('user-agent')
+    const ip = req.ip;
+    const tokens = await authService.signInUser(user, {userAgent, ip});
+    const {accessToken, refreshToken, refreshTokenTTL } = tokens
+
+    res.cookie("accessToken", accessToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "prod",
+        sameSite: "lax",
+        maxAge: 15 * 60 * 1000,
+        path: "/"
+      });
+
+    res.cookie("refreshToken", refreshToken, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "prod",
+        sameSite: "lax",
+        maxAge: refreshTokenTTL,
+        path: "/api/v1/auth"
+    })
+    
+    res.status(200).json({success:true, data:{user, accessToken, refreshToken}})
+}
+
+module.exports = { registerCustomer, registerRider, signInUser };
