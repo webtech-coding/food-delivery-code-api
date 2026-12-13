@@ -30,11 +30,11 @@ const signInUser = async (req, res)=>{
         httpOnly: true,
         secure: process.env.NODE_ENV === "prod",
         sameSite: "lax",
-        maxAge: refreshTokenTTL,
+        expires:refreshTokenTTL,
         path: "/api/v1/auth"
     })
     
-    res.status(200).json({success:true, data:{user, accessToken, refreshToken}})
+    res.status(200).json({success:true, data:{user, accessToken, refreshToken, refreshTokenTTL}})
 }
 
 module.exports = { registerCustomer, registerRider, signInUser };

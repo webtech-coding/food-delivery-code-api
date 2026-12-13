@@ -1,6 +1,7 @@
 const User = require('./../database/models/User.model');
 const ApiError = require('./../utils/ApiError');
 const logger = require('./../utils/logger');
+const TokenService = require('./../services/token.service');
 
 const verifyCredentials = async (req, _, next)=>{
     const {email, password} = req.body;
@@ -15,4 +16,23 @@ const verifyCredentials = async (req, _, next)=>{
     next();
 }
 
-module.exports = {verifyCredentials}
+const verifyUser = (req, _, next)=>{
+    let accessToken = req.cookie.accessToken
+    if(!accessToken){
+        accessToken = req.get('Authorization')?.replace('Bearer ','');
+    }
+
+    if(!accessToken)throw ApiError.authRequired();
+    try {
+        const tokenPayload = TokenService.verifyToken(accessToken);
+        req.user = {id:tokenPayload.sub, role: tokenPayload.role}
+        next();
+    } catch (error) {
+        if(error.name ==='TokenExpiredError') throw ApiError.tokenExpired()
+        throw ApiError.tokenInvalid();
+    }
+
+    next();
+}
+
+module.exports = {verifyCredentials, verifyUser}

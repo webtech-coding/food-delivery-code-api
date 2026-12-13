@@ -35,10 +35,9 @@ const signInUser = async (user, meta={})=>{
     }
     
     const accessToken = TokenService.generateAccessToken(user);
-    const refreshToken = await TokenService.generateRefreshToken(user, meta)
+    const {rawToken, expiresAt} = await TokenService.generateRefreshToken(user, meta)
 
-
-    return {accessToken, refreshToken, refreshTokenTTL: refreshToken.expiresAt }
+    return {accessToken, refreshToken:rawToken, refreshTokenTTL:expiresAt }
 }
 
 module.exports = { registerCustomer, registerRider, signInUser };

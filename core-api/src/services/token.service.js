@@ -25,7 +25,7 @@ const generateRefreshToken = async (user, { family, userAgent, ip } = {}) => {
     const tokenHash = RefreshToken.hashToken(rawToken);
     const expiresAt = new Date(Date.now() + refreshTokenTtlDays() * 24 * 60 * 60 * 1000);
 
-    const doc = await RefreshToken.create({
+    await RefreshToken.create({
         user: user._id,
         tokenHash,
         family: family || crypto.randomUUID(),
@@ -34,7 +34,7 @@ const generateRefreshToken = async (user, { family, userAgent, ip } = {}) => {
         ip,
     });
 
-    return { rawToken, doc, expiresAt };
+    return { rawToken, expiresAt };
 };
 
 module.exports = { generateAccessToken, verifyToken, generateRefreshToken };

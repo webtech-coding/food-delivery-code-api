@@ -5,6 +5,7 @@ const logger = require('./src/utils/logger');
 const dotenv = require('dotenv');
 
 const authRoutes = require('./src/routes/auth.routes');
+const userRoutes = require('./src/routes/user.routes');
 const { notFound, errorHandler } = require('./src/middlewares/errorHandler');
 
 
@@ -23,7 +24,7 @@ app.use(express.json());
 
 //Register routes
 app.use('/api/v1/auth', authRoutes);
-
+app.use('/api/v1/user', userRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
