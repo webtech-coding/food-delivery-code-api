@@ -1,8 +1,9 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const logger = require('./src/utils/logger');
 const dotenv = require('dotenv');
+const cookieParser = require('cookie-parser');
+const logger = require('./src/utils/logger');
 
 const authRoutes = require('./src/routes/auth.routes');
 const userRoutes = require('./src/routes/user.routes');
@@ -21,6 +22,7 @@ app.use(cors({
     credentials: true,
 }));
 app.use(express.json());
+app.use(cookieParser());
 
 //Register routes
 app.use('/api/v1/auth', authRoutes);

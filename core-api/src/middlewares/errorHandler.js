@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const ApiError = require('../utils/ApiError');
 const logger = require('../utils/logger');
+const ERROR_CODES = require('../utils/errorCodes');
 
 // Unknown URL → 404 in our JSON format (instead of Express's HTML page).
 const notFound = (req, _res, next) => {
@@ -13,7 +14,7 @@ const toApiError = (err) => {
 
     // Malformed JSON body, e.g. {"name": "Ana",}
     if (err.type === 'entity.parse.failed') {
-        return ApiError.badRequest('Request body is not valid JSON');
+        return new ApiError(400, 'Request body is not valid JSON', {code:ERROR_CODES.INVALID_JSON});
     }
 
     // MongoDB unique index violated (email / phone already used)
@@ -43,13 +44,14 @@ const errorHandler = (err, req, res, _next) => {
         logger.error({ err, method: req.method, url: req.originalUrl }, 'Unhandled error');
         return res.status(500).json({
             success: false,
-            error: { message: 'Something went wrong' },
+            error: { message: 'Something went wrong', code:ERROR_CODES.INTERNAL_ERROR },
         });
     }
 
     return res.status(apiError.statusCode).json({
         success: false,
         error: {
+            code: apiError.code,
             message: apiError.message,
             ...(apiError.details && { details: apiError.details }),
         },

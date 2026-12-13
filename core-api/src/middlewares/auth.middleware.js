@@ -17,7 +17,7 @@ const verifyCredentials = async (req, _, next)=>{
 }
 
 const verifyUser = (req, _, next)=>{
-    let accessToken = req.cookie.accessToken
+    let accessToken = req.cookies?.accessToken
     if(!accessToken){
         accessToken = req.get('Authorization')?.replace('Bearer ','');
     }
@@ -26,13 +26,19 @@ const verifyUser = (req, _, next)=>{
     try {
         const tokenPayload = TokenService.verifyToken(accessToken);
         req.user = {id:tokenPayload.sub, role: tokenPayload.role}
-        next();
     } catch (error) {
         if(error.name ==='TokenExpiredError') throw ApiError.tokenExpired()
         throw ApiError.tokenInvalid();
     }
-
     next();
 }
 
-module.exports = {verifyCredentials, verifyUser}
+const verifyRefreshToken =(req, _, next)=>{
+    const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken
+    
+    if(!refreshToken)throw ApiError.authRequired();
+    req.refreshToken = refreshToken;
+    next()
+}
+
+module.exports = {verifyCredentials, verifyUser, verifyRefreshToken}

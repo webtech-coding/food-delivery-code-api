@@ -1,16 +1,14 @@
 const User = require('../database/models/User.model');
 const RiderProfile = require('../database/models/RiderProfile.model');
 const TokenService = require('./token.service');
+const RefreshToken = require('./../database/models/RefreshToken.model');
 const { ROLES } = require('../constants/roles');
 const logger = require('../utils/logger');
 const ApiError  = require('./../utils/ApiError');
-
-// Business logic only — no req/res here, so the same functions can be
-// reused later (e.g. from a seed script or an admin tool).
+const ERROR_CODES = require('../utils/errorCodes');
+const TOKEN_REVEOKE_REASONS = require('./../constants/tokenRevokeReasons');
 
 const registerCustomer = async ({ name, email, phone, password }) => {
-    // Fields are picked one by one (never `...input`) and the role is set here,
-    // so a client can't smuggle in "role" or "isActive".
     const user = await User.create({ name, email, phone, password, role: ROLES.CUSTOMER });
     return { user };
 };
@@ -31,7 +29,7 @@ const registerRider = async ({ name, email, phone, password, vehicleType, vehicl
 
 const signInUser = async (user, meta={})=>{
     if(!user.isActive) {
-        throw new ApiError(403, 'Your account has been disabled');
+        throw new ApiError(403, 'Your account has been disabled', { code: ERROR_CODES.ACCOUNT_DISABLED });
     }
     
     const accessToken = TokenService.generateAccessToken(user);
@@ -40,4 +38,17 @@ const signInUser = async (user, meta={})=>{
     return {accessToken, refreshToken:rawToken, refreshTokenTTL:expiresAt }
 }
 
-module.exports = { registerCustomer, registerRider, signInUser };
+const signOutUser = async (rawToken)=>{
+    const token = await RefreshToken.findByRawToken(rawToken);
+    if(!token)return //token migh have been deleted automatically
+
+    await RefreshToken.revokeFamily(token.family, TOKEN_REVEOKE_REASONS.LOGOUT);
+    await RiderProfile.updateOne({user:token.user}, {isOnline:false})
+}
+
+const signOutAll = async (userId)=>{
+    await RefreshToken.revokeAllForUser(userId);
+    await RiderProfile.updateOne({user:userId}, {isOnline:false});
+}
+
+module.exports = { registerCustomer, registerRider, signInUser, signOutUser, signOutAll};
