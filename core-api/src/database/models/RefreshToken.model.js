@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const mongoose = require('mongoose');
+const TOKEN_REVOKE_REASONS = require('../../constants/tokenRevokeReasons');
 
 // One document = one refresh token = one login session on one device.
 //
@@ -48,7 +49,7 @@ const refreshTokenSchema = new mongoose.Schema(
         // Why it stopped being usable — helpful when debugging sessions.
         revokedReason: {
             type: String,
-            enum: ['ROTATED', 'LOGOUT', 'LOGOUT_ALL', 'REUSE_DETECTED', null],
+            enum: [...Object.values(TOKEN_REVOKE_REASONS), null],
             default: null,
         },
         replacedBy: {
@@ -88,7 +89,7 @@ refreshTokenSchema.statics.findByRawToken = function (rawToken) {
 };
 
 // Revoke every still-active token of a family (reuse detection).
-refreshTokenSchema.statics.revokeFamily = function (family, reason = 'REUSE_DETECTED') {
+refreshTokenSchema.statics.revokeFamily = function (family, reason = TOKEN_REVOKE_REASONS.REUSE_DETECTED) {
     return this.updateMany(
         { family, revokedAt: null },
         { $set: { revokedAt: new Date(), revokedReason: reason } },
@@ -96,7 +97,7 @@ refreshTokenSchema.statics.revokeFamily = function (family, reason = 'REUSE_DETE
 };
 
 // Revoke every still-active token of a user ("log out everywhere").
-refreshTokenSchema.statics.revokeAllForUser = function (userId, reason = 'LOGOUT_ALL') {
+refreshTokenSchema.statics.revokeAllForUser = function (userId, reason = TOKEN_REVOKE_REASONS.LOGOUT_ALL) {
     return this.updateMany(
         { user: userId, revokedAt: null },
         { $set: { revokedAt: new Date(), revokedReason: reason } },

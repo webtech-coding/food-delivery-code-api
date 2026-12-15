@@ -20,12 +20,24 @@ class ApiError extends Error {
         return new ApiError(404, message, {code: ERROR_CODES.NOT_FOUND, details});
     }
 
-    static authRequired(message="Authenticatin required", details){
+    static authRequired(message="Authentication required", details){
         return new ApiError(401, message, {code:ERROR_CODES.AUTH_REQUIRED, details});
     }
 
     static unAuthorized(message = 'Invalid email or password', details){
         return new ApiError(401, message, {code:ERROR_CODES.INVALID_CREDENTIALS, details})
+    }
+
+    static sessionExpired(message = 'Session expired', details){
+        return new ApiError(401, message, {code:ERROR_CODES.SESSION_EXPIRED, details})
+    }
+
+    static sessionRevoked(message = 'Session was revoked, please sign in again', details){
+        return new ApiError(401, message, {code:ERROR_CODES.SESSION_REVOKED, details})
+    }
+
+    static refreshConflict(message = 'Session was refreshed by another request, retry', details){
+        return new ApiError(409, message, {code:ERROR_CODES.REFRESH_CONFLICT, details})
     }
 
     static tokenInvalid(message="Invalid token", details){

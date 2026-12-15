@@ -13,6 +13,11 @@ const ERROR_CODES = Object.freeze({
     NOT_FOUND: 'NOT_FOUND',
     CONFLICT: 'CONFLICT',
     INTERNAL_ERROR: 'INTERNAL_ERROR',
+    // refresh endpoint: anything here means "go to the login screen"
+    SESSION_EXPIRED: 'SESSION_EXPIRED',
+    SESSION_REVOKED: 'SESSION_REVOKED',
+    // lost a refresh race: retry the original request, do NOT log out
+    REFRESH_CONFLICT: 'REFRESH_CONFLICT',
 })
 
 

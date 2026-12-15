@@ -1,4 +1,6 @@
 const AuthService = require('../services/auth.service');
+const { setAuthCookies, clearAuthCookies } = require('../utils/authCookies');
+const ERROR_CODES = require('../utils/errorCodes');
 
 const registerCustomer = async (req, res) => {
     const { user } = await AuthService.registerCustomer(req.body);
@@ -14,62 +16,40 @@ const signInUser = async (req, res)=>{
     const user = req.user
     const userAgent = req.get('user-agent')
     const ip = req.ip;
-    const tokens = await AuthService.signInUser(user, {userAgent, ip});
-    const {accessToken, refreshToken, refreshTokenTTL } = tokens
+    const { accessToken, refreshToken, refreshTokenTTL } = await AuthService.signInUser(user, {userAgent, ip});
 
-    res.cookie("accessToken", accessToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "prod",
-        sameSite: "lax",
-        maxAge: 15 * 60 * 1000,
-        path: "/"
-      });
-
-    res.cookie("refreshToken", refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "prod",
-        sameSite: "lax",
-        expires:refreshTokenTTL,
-        path: "/api/v1/auth"
-    })
-    
+    setAuthCookies(res, { accessToken, refreshToken, refreshTokenExpiresAt: refreshTokenTTL });
     res.status(200).json({success:true, data:{user, accessToken, refreshToken, refreshTokenTTL}})
 }
 
 const signOutUser = async (req, res)=>{
-    const refreshToken =  req.refreshToken;
-    await AuthService.signOutUser(refreshToken)
-
-    const cookieParams =  {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "prod",
-        sameSite: "lax",
-        maxAge: 15 * 60 * 1000,
-        path: "/"
-    }
-
-    res.clearCookie('accessToken', cookieParams);
-    res.clearCookie('refreshToken', {...cookieParams, path:'/api/v1/auth'});
-
+    await AuthService.signOutUser(req.refreshToken)
+    clearAuthCookies(res);
     res.status(200).json({success:true, message:'User signed out'});
 }
 
-const signOutAll =async (req, res)=>{
-    const userId = req.id;
-    await AuthService.signOutAll(userId);
-
-    const cookieParams =  {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "prod",
-        sameSite: "lax",
-        maxAge: 15 * 60 * 1000,
-        path: "/"
-    }
-
-    res.clearCookie('accessToken', cookieParams);
-    res.clearCookie('refreshToken', {...cookieParams, path:'/api/v1/auth'});
-
+const signOutAll = async (req, res)=>{
+    await AuthService.signOutAll(req.user.id);
+    clearAuthCookies(res);
     res.status(200).json({success:true, message:'User signed out of all devices'});
 }
 
-module.exports = { registerCustomer, registerRider, signInUser, signOutUser, signOutAll};
+// POST /auth/refresh
+const renewSession = async (req, res)=>{
+    try {
+        const { user, accessToken, refreshToken, refreshTokenExpiresAt } = await AuthService.refreshSession(
+            req.refreshToken,
+            { userAgent: req.get('user-agent'), ip: req.ip },
+        );
+        setAuthCookies(res, { accessToken, refreshToken, refreshTokenExpiresAt });
+        // Same shape as /signin, so clients handle both the same way
+        res.status(200).json({ success: true, data: { user, accessToken, refreshToken, refreshTokenTTL: refreshTokenExpiresAt } });
+    } catch (err) {
+        // A lost race (409) means the OTHER request already set fresh cookies — keep them.
+        // Every other failure means this session is over → don't leave dead cookies behind.
+        if (err.code !== ERROR_CODES.REFRESH_CONFLICT) clearAuthCookies(res);
+        throw err; // errorHandler still sends the JSON error
+    }
+}
+
+module.exports = { registerCustomer, registerRider, signInUser, signOutUser, signOutAll, renewSession };

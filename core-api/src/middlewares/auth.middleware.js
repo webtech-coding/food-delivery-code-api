@@ -33,7 +33,7 @@ const verifyUser = (req, _, next)=>{
     next();
 }
 
-const verifyRefreshToken =(req, _, next)=>{
+const validateRefreshToken =(req, _, next)=>{
     const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken
     
     if(!refreshToken)throw ApiError.authRequired();
@@ -41,4 +41,4 @@ const verifyRefreshToken =(req, _, next)=>{
     next()
 }
 
-module.exports = {verifyCredentials, verifyUser, verifyRefreshToken}
+module.exports = {verifyCredentials, verifyUser, validateRefreshToken}

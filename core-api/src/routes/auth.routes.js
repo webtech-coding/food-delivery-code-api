@@ -20,7 +20,7 @@ router.post(
 
 router.post(
     '/signout',
-    AuthMiddleware.verifyRefreshToken,
+    AuthMiddleware.validateRefreshToken,
     AuthController.signOutUser
 )
 
@@ -28,6 +28,15 @@ router.post(
     '/signout-all',
     AuthMiddleware.verifyUser,
     AuthController.signOutAll
+)
+
+// POST /api/v1/auth/refresh
+// Token from the cookie (web) or body { refreshToken } (mobile). Validity,
+// rotation and reuse detection happen in AuthService.refreshSession.
+router.post(
+    '/refresh',
+    AuthMiddleware.validateRefreshToken,
+    AuthController.renewSession
 )
 
 
