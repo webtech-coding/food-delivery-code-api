@@ -66,5 +66,7 @@ const menuItemSchema = new mongoose.Schema(
 
 // A restaurant's menu, grouped by category and in display order
 menuItemSchema.index({ restaurant: 1, category: 1, sortOrder: 1 });
+// The same dish can't appear twice in one restaurant (also the seed's upsert key)
+menuItemSchema.index({ restaurant: 1, name: 1 }, { unique: true });
 
 module.exports = mongoose.model('MenuItem', menuItemSchema);
