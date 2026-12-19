@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const ApiError = require('../utils/ApiError');
 const logger = require('../utils/logger');
-const ERROR_CODES = require('../utils/errorCodes');
+const ERROR_CODES = require('../constants/errorCodes');
 
 // Unknown URL → 404 in our JSON format (instead of Express's HTML page).
 const notFound = (req, _res, next) => {

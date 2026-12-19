@@ -1,6 +1,6 @@
 const AuthService = require('../services/auth.service');
 const { setAuthCookies, clearAuthCookies } = require('../utils/authCookies');
-const ERROR_CODES = require('../utils/errorCodes');
+const ERROR_CODES = require('../constants/errorCodes');
 
 const registerCustomer = async (req, res) => {
     const { user } = await AuthService.registerCustomer(req.body);

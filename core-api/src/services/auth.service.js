@@ -5,7 +5,7 @@ const RefreshToken = require('./../database/models/RefreshToken.model');
 const { ROLES } = require('../constants/roles');
 const logger = require('../utils/logger');
 const ApiError  = require('./../utils/ApiError');
-const ERROR_CODES = require('../utils/errorCodes');
+const ERROR_CODES = require('../constants/errorCodes');
 const TOKEN_REVOKE_REASONS = require('./../constants/tokenRevokeReasons');
 
 // A ROTATED token replayed within this window is treated as a harmless race

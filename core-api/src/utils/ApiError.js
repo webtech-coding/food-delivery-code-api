@@ -1,4 +1,4 @@
-const ERROR_CODES = require('./errorCodes');
+const ERROR_CODES = require('../constants/errorCodes');
 class ApiError extends Error {
     constructor(statusCode, message, { code, details } = {}) {
         super(message);
