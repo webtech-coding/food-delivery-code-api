@@ -25,6 +25,8 @@ const baseRegisterFields = {
 
 const registerCustomerSchema = z.object(baseRegisterFields);
 
+const registerRestaurantOwnerSchema = z.object(baseRegisterFields); 
+
 const registerRiderSchema = z
     .object({
         ...baseRegisterFields,
@@ -40,4 +42,4 @@ const signInSchema=z.object({
     password:z.string({error:'password is required'}).min(8, 'Password should be at least 8 characters')
 })
 
-module.exports = { registerCustomerSchema, registerRiderSchema, signInSchema };
+module.exports = { registerCustomerSchema, registerRiderSchema, signInSchema, registerRestaurantOwnerSchema };

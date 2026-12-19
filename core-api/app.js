@@ -5,7 +5,8 @@ const cookieParser = require('cookie-parser');
 
 const httpLogger = require('./src/middlewares/httpLogger');
 const authRoutes = require('./src/routes/auth.routes');
-const userRoutes = require('./src/routes/user.routes');
+const riderRoutes = require('./src/routes/rider.routes');
+const restaurants = require('./src/routes/restaurant.routes');
 const { notFound, errorHandler } = require('./src/middlewares/errorHandler');
 
 const app = express();
@@ -20,7 +21,8 @@ app.use(cookieParser());
 
 //Register routes
 app.use('/api/v1/auth', authRoutes);
-app.use('/api/v1/user', userRoutes);
+app.use('/api/v1/rider', riderRoutes);
+app.use('/api/v1/restaurant',restaurants);
 app.use(notFound);
 app.use(errorHandler);
 

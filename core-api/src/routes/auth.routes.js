@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const validate = require('../middlewares/validate');
 const AuthController = require('../controllers/auth.controller');
-const { registerCustomerSchema, registerRiderSchema, signInSchema } = require('../validations/auth.validation');
+const { registerCustomerSchema, registerRiderSchema, signInSchema, registerRestaurantOwnerSchema } = require('../validations/auth.validation');
 const AuthMiddleware = require('./../middlewares/auth.middleware');
 
 // POST /api/v1/auth/register/customer
@@ -9,6 +9,9 @@ router.post('/register/customer', validate(registerCustomerSchema), AuthControll
 
 // POST /api/v1/auth/register/rider
 router.post('/register/rider', validate(registerRiderSchema), AuthController.registerRider);
+
+// POST /api/v1/auth/register/restaurant_owner
+router.post('/register/restaurant_owner', validate(registerRestaurantOwnerSchema), AuthController.registerRestaurantOwner)
 
 // POST /api/v1/auth/signin
 router.post(

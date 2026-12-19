@@ -12,6 +12,11 @@ const registerRider = async (req, res) => {
     res.status(201).json({ success: true, data: { user, riderProfile } });
 };
 
+const registerRestaurantOwner = async (req, res)=>{
+    const {owner} = await AuthService.registerRestaurantOwner(req.body);
+    res.status(201).json({success:true, data:{user:owner}})
+}
+
 const signInUser = async (req, res)=>{
     const user = req.user
     const userAgent = req.get('user-agent')
@@ -52,4 +57,4 @@ const renewSession = async (req, res)=>{
     }
 }
 
-module.exports = { registerCustomer, registerRider, signInUser, signOutUser, signOutAll, renewSession };
+module.exports = { registerCustomer, registerRider, signInUser, signOutUser, signOutAll, renewSession, registerRestaurantOwner };

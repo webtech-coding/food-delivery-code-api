@@ -41,4 +41,14 @@ const validateRefreshToken =(req, _, next)=>{
     next()
 }
 
-module.exports = {verifyCredentials, verifyUser, validateRefreshToken}
+const authorizeRole = (role)=>(req, _res, next)=>{
+    
+    const { role: assingedRole} = req.user
+    if(role !== assingedRole){
+        throw ApiError.forbidden();
+    } 
+
+    next();
+}
+
+module.exports = {verifyCredentials, verifyUser, validateRefreshToken, authorizeRole}

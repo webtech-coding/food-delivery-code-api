@@ -74,6 +74,11 @@ const restaurantSchema = new mongoose.Schema(
             type: String,
             trim: true,
         },
+        owner:{
+            type:mongoose.Schema.Types.ObjectId,
+            ref:'User',
+            required:true,
+        }
     },
     {
         timestamps: true,
@@ -90,5 +95,6 @@ const restaurantSchema = new mongoose.Schema(
 
 // "Restaurants near the customer" queries
 restaurantSchema.index({ location: '2dsphere' });
+restaurantSchema.index({ owner: 1 })
 
 module.exports = mongoose.model('Restaurant', restaurantSchema);

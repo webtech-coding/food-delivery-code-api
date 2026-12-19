@@ -5,6 +5,7 @@ const ROLES = Object.freeze({
     CUSTOMER: 'CUSTOMER',
     RIDER: 'RIDER',
     ADMIN: 'ADMIN',
+    RESTAURANT_OWNER:'RESTAURANT_OWNER'
 });
 
 module.exports = { ROLES };

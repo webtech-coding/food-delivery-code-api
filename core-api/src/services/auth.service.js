@@ -31,6 +31,11 @@ const registerRider = async ({ name, email, phone, password, vehicleType, vehicl
     }
 };
 
+const registerRestaurantOwner = async ({name, email, phone, password})=>{
+    const owner = await User.create({name, email, phone, password, role:ROLES.RESTAURANT_OWNER});
+    return {owner}
+}
+
 const signInUser = async (user, meta={})=>{
     if(!user.isActive) {
         throw new ApiError(403, 'Your account has been disabled', { code: ERROR_CODES.ACCOUNT_DISABLED });
@@ -122,4 +127,4 @@ const refreshSession = async (rawToken, meta = {}) => {
     return { user, accessToken, refreshToken: next.rawToken, refreshTokenExpiresAt: next.expiresAt };
 };
 
-module.exports = { registerCustomer, registerRider, signInUser, signOutUser, signOutAll, refreshSession };
+module.exports = { registerCustomer, registerRider, signInUser, signOutUser, signOutAll, refreshSession, registerRestaurantOwner };

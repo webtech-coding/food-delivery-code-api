@@ -48,7 +48,7 @@ class ApiError extends Error {
         return new ApiError(401, message, {code:ERROR_CODES.TOKEN_EXPIRED, details});
     }
 
-    static forbidden(message="Access forbidden", details){
+    static forbidden(message="Access denied", details){
         return new ApiError(403, message, {code:ERROR_CODES.FORBIDDEN, details})
     }
 }

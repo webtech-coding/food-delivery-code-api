@@ -1,10 +1,3 @@
-// Seed data: plain data only, no logic.
-// - Prices and fees are integers in minor units (25000 = Rs 250.00).
-// - location.coordinates are [longitude, latitude].
-// - Menu items are matched by name when re-seeding, so renaming an item
-//   creates a new one (and the old one is removed).
-// - sortOrder is taken from each item's position within its category.
-
 module.exports = [
     {
         slug: 'momo-house',
@@ -40,6 +33,7 @@ module.exports = [
                 { name: 'Sweet Lassi', price: 12000 },
             ],
         },
+        owner:'6b149b490424d61f8eebc758'
     },
     {
         slug: 'slice-of-heaven',
@@ -74,5 +68,6 @@ module.exports = [
                 { name: 'Fresh Lime Soda', price: 12000 },
             ],
         },
+        owner:'6b149842a60c3e3e5b77804b'
     },
 ];
