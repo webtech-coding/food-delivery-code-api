@@ -22,7 +22,11 @@ npm run lint:fix
 
 ## Environment loading
 
-`NODE_ENV` is normalised in `app.js` to either `prod` or `dev` (anything else becomes `dev`), then `.env.<NODE_ENV>` is loaded via dotenv. Because this happens inside `app.js`, modules required **before** that point (e.g. `logger`) read `process.env` before the `.env` file is applied. Read env vars lazily (inside functions, as `token.service.js` does) rather than at module load.
+`src/config/env.js` normalises `NODE_ENV` to `prod` or `dev` (anything else becomes `dev`) and loads `.env.<NODE_ENV>`. It must be the first `require` in `server.js` and `app.js`, because some modules (e.g. `logger`, which reads `LOG_LEVEL`) read `process.env` at load time.
+
+## Logging
+
+pino via `src/utils/logger.js` (pretty in dev, JSON in prod). `src/middlewares/httpLogger.js` (pino-http) is registered first in `app.js` and logs every request with an `x-request-id` (taken from the incoming header or generated); auth headers and cookies are redacted. Inside a request, prefer `req.log` over `logger` so lines share the request id.
 
 ## Architecture
 

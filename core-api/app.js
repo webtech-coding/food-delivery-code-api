@@ -1,30 +1,20 @@
+require('./src/config/env'); // must stay first
 const express = require('express');
 const cors = require('cors');
-const path = require('path');
-const dotenv = require('dotenv');
 const cookieParser = require('cookie-parser');
-const logger = require('./src/utils/logger');
 
+const httpLogger = require('./src/middlewares/httpLogger');
 const authRoutes = require('./src/routes/auth.routes');
 const userRoutes = require('./src/routes/user.routes');
 const { notFound, errorHandler } = require('./src/middlewares/errorHandler');
 
-
 const app = express();
 
-process.env.NODE_ENV = process.env.NODE_ENV && process.env.NODE_ENV ==='prod' ? 'prod' : 'dev';
-logger.info(`NODE_ENV: ${process.env.NODE_ENV}`);
-const envPath = path.join(__dirname, `.env.${process.env.NODE_ENV}`);
-dotenv.config({ path: envPath });
-
+app.use(httpLogger); // first, so every request is logged
 app.use(cors({
     origin: "http://localhost:3000",
     credentials: true,
 }));
-
-app.use((req, res, next)=>{
-    next();
-})
 app.use(express.json());
 app.use(cookieParser());
 

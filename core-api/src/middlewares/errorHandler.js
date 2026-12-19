@@ -41,7 +41,10 @@ const errorHandler = (err, req, res, _next) => {
 
     if (!apiError) {
         // A real bug: log everything, but don't leak internals to the client.
-        logger.error({ err, method: req.method, url: req.originalUrl }, 'Unhandled error');
+        // res.err makes pino-http attach the stack to this request's log line;
+        // req.log tags this line with the same request id.
+        res.err = err;
+        (req.log || logger).error({ err }, 'Unhandled error');
         return res.status(500).json({
             success: false,
             error: { message: 'Something went wrong', code:ERROR_CODES.INTERNAL_ERROR },
