@@ -33,7 +33,7 @@ module.exports = [
                 { name: 'Sweet Lassi', price: 12000 },
             ],
         },
-        owner:'6b149b490424d61f8eebc758'
+        owner:'6b26cee1be13f3351297cab6'
     },
     {
         slug: 'slice-of-heaven',
@@ -68,6 +68,6 @@ module.exports = [
                 { name: 'Fresh Lime Soda', price: 12000 },
             ],
         },
-        owner:'6b149842a60c3e3e5b77804b'
+        owner:'6b282e0bbea1dfe07a077ec0'
     },
 ];

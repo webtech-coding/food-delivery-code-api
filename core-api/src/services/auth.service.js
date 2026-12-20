@@ -1,6 +1,8 @@
 const User = require('../database/models/User.model');
 const RiderProfile = require('../database/models/RiderProfile.model');
+const RiderService = require('./rider.service');
 const TokenService = require('./token.service');
+const RestaurantService = require('./restaurant.service');
 const RefreshToken = require('./../database/models/RefreshToken.model');
 const { ROLES } = require('../constants/roles');
 const logger = require('../utils/logger');
@@ -42,8 +44,13 @@ const signInUser = async (user, meta={})=>{
     }
     
     const accessToken = TokenService.generateAccessToken(user);
-    const {rawToken, expiresAt} = await TokenService.generateRefreshToken(user, meta)
+    const { rawToken, expiresAt } = await TokenService.generateRefreshToken(user, meta)
 
+    if(user.role === ROLES.RIDER){
+        await RiderService.markRiderOnline(user)
+    }else if(user.role === ROLES.RESTAURANT_OWNER){
+        await RestaurantService.markRestaurantOpen(user)
+    }
     return {accessToken, refreshToken:rawToken, refreshTokenTTL:expiresAt }
 }
 

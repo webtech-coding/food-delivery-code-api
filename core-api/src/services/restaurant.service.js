@@ -27,4 +27,9 @@ const getRestaurantBySlug = async (slug) => {
     return { restaurant, menu };
 };
 
-module.exports = { getOwnerRestaurants, getRestaurantBySlug };
+const markRestaurantOpen =async (owner)=>{
+    await Restaurant.findOneAndUpdate({owner:owner._id.toString()}, {$set:{isOpen:true}});
+    return true;
+}
+
+module.exports = { getOwnerRestaurants, getRestaurantBySlug, markRestaurantOpen };

@@ -13,4 +13,9 @@ const getRider = async (id)=>{
     return user;
 }
 
-module.exports = { getRider };
+const markRiderOnline = async (rider)=>{
+    await RiderProfile.findOneAndUpdate({id: rider._id.toString()}, {isOnline:true});
+    return true;
+}   
+
+module.exports = { getRider, markRiderOnline };

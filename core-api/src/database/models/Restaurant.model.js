@@ -51,7 +51,7 @@ const restaurantSchema = new mongoose.Schema(
         // Manual open/closed switch; opening hours come later
         isOpen: {
             type: Boolean,
-            default: true,
+            default: false,
         },
         deliveryFee: {
             type: Number,
