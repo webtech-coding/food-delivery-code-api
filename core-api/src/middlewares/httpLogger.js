@@ -17,7 +17,8 @@ const httpLogger = pinoHttp({
         : 'info',
     // Tokens travel in these; never write them to logs
     redact: ['req.headers.authorization', 'req.headers.cookie', 'res.headers["set-cookie"]'],
-    autoLogging: { ignore: (req) => req.url === '/health' },
+    // /swagger loads several JS/CSS assets per page view; don't log each one
+    autoLogging: { ignore: (req) => req.url === '/health' || req.url.startsWith('/swagger') },
 });
 
 module.exports = httpLogger;
