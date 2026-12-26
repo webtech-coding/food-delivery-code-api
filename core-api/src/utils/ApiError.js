@@ -51,6 +51,10 @@ class ApiError extends Error {
     static forbidden(message="Access denied", details){
         return new ApiError(403, message, {code:ERROR_CODES.FORBIDDEN, details})
     }
+
+    static restaurantClosed(message="Restaurant closed. Order can't be placed", details){
+        return new ApiError(400, message, { code:ERROR_CODES.RESTAURANT_CLOSED}, details)
+    }
 }
 
 module.exports = ApiError;

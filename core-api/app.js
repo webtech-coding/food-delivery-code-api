@@ -8,6 +8,7 @@ const httpLogger = require('./src/middlewares/httpLogger');
 const authRoutes = require('./src/routes/auth.routes');
 const riderRoutes = require('./src/routes/rider.routes');
 const restaurants = require('./src/routes/restaurant.routes');
+const orderRoutes = require('./src/routes/order.routes');
 const openapiSpec = require('./src/swagger/openapi.swagger');
 const { notFound, errorHandler } = require('./src/middlewares/errorHandler');
 
@@ -25,6 +26,7 @@ app.use(cookieParser());
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/rider', riderRoutes);
 app.use('/api/v1/restaurant',restaurants);
+app.use('/api/v1/order', orderRoutes);
 // API docs, dev only: public docs make the API easier to probe. Must stay above notFound.
 if (process.env.NODE_ENV !== 'prod') {
     app.use('/swagger', swaggerUi.serve, swaggerUi.setup(openapiSpec));

@@ -18,6 +18,7 @@ const ERROR_CODES = Object.freeze({
     SESSION_REVOKED: 'SESSION_REVOKED',
     // lost a refresh race: retry the original request, do NOT log out
     REFRESH_CONFLICT: 'REFRESH_CONFLICT',
+    RESTAURANT_CLOSED:'RESTAURANT_CLOSED'
 })
 
 
