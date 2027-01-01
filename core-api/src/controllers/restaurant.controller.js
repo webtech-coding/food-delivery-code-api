@@ -6,10 +6,16 @@ const getMyRestaurants = async (req, res) => {
     res.status(200).json({ success: true, data: { restaurants } });
 };
 
+// GET /api/v1/restaurant  (public)
+const listRestaurants = async (_req, res) => {
+    const restaurants = await RestaurantService.listRestaurants();
+    res.status(200).json({ success: true, data: { restaurants } });
+};
+
 // GET /api/v1/restaurant/:slug  (public)
 const getRestaurant = async (req, res) => {
     const { restaurant, menu } = await RestaurantService.getRestaurantBySlug(req.params.slug);
     res.status(200).json({ success: true, data: { restaurant, menu } });
 };
 
-module.exports = { getMyRestaurants, getRestaurant };
+module.exports = { getMyRestaurants, listRestaurants, getRestaurant };

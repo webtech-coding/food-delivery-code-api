@@ -7,6 +7,12 @@ const getOwnerRestaurants = (ownerId) => {
     return Restaurant.find({ owner: ownerId }).sort({ createdAt: -1 });
 };
 
+// Public list for customers: open restaurants first, then by name.
+// The owner id is internal and left out, as on the restaurant page.
+const listRestaurants = () => {
+    return Restaurant.find({isOpen:1}).select('-owner').sort({ isOpen: -1, name: 1 });
+};
+
 // Public restaurant page: the restaurant plus its menu grouped by category.
 // Unavailable items are included so the app can show them as sold out.
 const getRestaurantBySlug = async (slug) => {
@@ -32,4 +38,4 @@ const markRestaurantOpen =async (owner)=>{
     return true;
 }
 
-module.exports = { getOwnerRestaurants, getRestaurantBySlug, markRestaurantOpen };
+module.exports = { getOwnerRestaurants, listRestaurants, getRestaurantBySlug, markRestaurantOpen };

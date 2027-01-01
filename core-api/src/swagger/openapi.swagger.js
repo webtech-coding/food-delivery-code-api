@@ -290,6 +290,19 @@ module.exports = {
                 },
             },
         },
+        '/restaurant': {
+            get: {
+                tags: ['Restaurant'],
+                summary: 'All restaurants (public)',
+                description: 'Open restaurants first, then by name. The owner id is not included.',
+                responses: {
+                    200: ok('OK', {
+                        type: 'object',
+                        properties: { restaurants: { type: 'array', items: ref('Restaurant') } },
+                    }),
+                },
+            },
+        },
         '/restaurant/me': {
             get: {
                 tags: ['Restaurant'],
