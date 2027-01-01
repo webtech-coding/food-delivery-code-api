@@ -3,6 +3,8 @@ const ApiError = require('./../utils/ApiError');
 const Restaurant = require('./../database/models/Restaurant.model');
 const MenuItem = require('./../database/models/MenuItem.model');
 
+const {emitOrderCreated} = require('./../socket/events/order.events');
+
 const createOrder = async (orderPayload, user) => {
     const { restaurantId, items, deliveryAddress, paymentMethod, contactPhone, note } = orderPayload;
     const { location } = deliveryAddress;
@@ -42,14 +44,14 @@ const createOrder = async (orderPayload, user) => {
         items: items.map(({ menuItemId, quantity }) => ({ menuItemId: menuItemId, quantity })),
         deliveryAddress: {
             ...deliveryAddress,
-            // GeoJSON Point: coordinates are [longitude, latitude]
             location: location && { type: 'Point', coordinates: [location.lng, location.lat] },
         },
         payment: { method: paymentMethod },
         contactPhone,
         note,
     });
-
+    // emit the order created event here
+    emitOrderCreated(order)
     return { order };
 };
 
